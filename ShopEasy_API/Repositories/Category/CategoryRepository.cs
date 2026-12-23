@@ -1,43 +1,71 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure;
+using Microsoft.EntityFrameworkCore;
 using ShopEasy_API.Data;
 using ShopEasy_API.DTO;
+using ShopEasy_API.Generics;
 using ShopEasy_API.Models;
 
 namespace ShopEasy_API.Repositories.Category
 {
     public interface ICategoryRepository
     {
-        Task<List<Models.Category>> GetAllCategories();
-        Task<Models.Category> GetCategoryById(int id);
-        Task<int> CreateCategory(CreateCategoryRequest request);
-        Task<int> UpdateCategory(UpdateCategoryRequest req);
-        Task<int> DeleteCategory(int id);
+        Task<ResponseModel<object>> GetAllCategories();
+        Task<ResponseModel<object>> GetCategoryById(int id);
+        Task<ResponseModel<object>> CreateCategory(CreateCategoryRequest request);
+        Task<ResponseModel<object>> UpdateCategory(UpdateCategoryRequest req);
+        Task<ResponseModel<object>> DeleteCategory(int id);
     }
 
     public class CategoryRepository(AppDbContext _context) : ICategoryRepository
     {
-        public async Task<List<Models.Category>> GetAllCategories()
+        public async Task<ResponseModel<object>> GetAllCategories()
         {
+            ResponseModel<object> response = new();
             var data = await _context.Categories.Where(x=> !x.IsDeleted).ToListAsync();
-            return data;
+
+            if(data.Count > 0)
+            {
+                response.Status = true;
+                response.Message = "Data Fetched Successfully";
+                response.Data = data;
+            }
+            else
+            {
+                response.Message = "No Data Found";                
+            }
+
+            return response ;
         }
 
-        public async Task<Models.Category> GetCategoryById(int id)
+        public async Task<ResponseModel<object>> GetCategoryById(int id)
         {
+            ResponseModel<object> response = new();
+
             var data = await _context.Categories.FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
-            return data;
+            if(data is null)
+            {
+                response.Message = "No Data Found";
+            }
+            else
+            {
+                response.Status = true;
+                response.Data = data;
+            }
+            return response;
         }
 
-        public async Task<int> CreateCategory(CreateCategoryRequest request)
+        public async Task<ResponseModel<object>> CreateCategory(CreateCategoryRequest request)
         {
+            ResponseModel<object> response = new();
             try
             {
                 var existing = await _context.Categories.AnyAsync(x => x.Name == request.CategoryName);
 
                 if (existing)
                 {
-                    return 1;
+                    response.Message = "Category Already Exists With Same Name";
+                    return response;
                 }
 
                 Models.Category cat = new();
@@ -49,23 +77,30 @@ namespace ShopEasy_API.Repositories.Category
                 await _context.Categories.AddAsync(cat);
                 await _context.SaveChangesAsync();
 
-                return 2;
+                response.Message = "Category Saved Successfully";
+                response.Status = true;
+                return response;
             }
             catch (Exception ex)
             {
-                return 0;
+                response.Message = "Something went wrong!";
+                response.Status = false;
+                response.StatusCode = 500;
+                return response;
             }
         }
 
-        public async Task<int> UpdateCategory(UpdateCategoryRequest req)
+        public async Task<ResponseModel<object>> UpdateCategory(UpdateCategoryRequest req)
         {
+            ResponseModel<object> response = new();
             try
             {
                 var existing = await _context.Categories.FirstOrDefaultAsync(x => x.Id == req.CategoryId);
 
                 if (existing is null)
                 {
-                    return 1;
+                    response.Message = "No Category Found!";
+                    return response;
                 }
 
                 existing.Name = req.CategoryName;
@@ -75,19 +110,36 @@ namespace ShopEasy_API.Repositories.Category
                 _context.Categories.Update(existing);
                 await _context.SaveChangesAsync();
 
-                return 2;
+                response.Message = "Category Updated Successfully";
+                response.Status = true;
+                return response;
             }
             catch (Exception)
             {
-                return 0;
+                response.Message = "Something went wrong!";
+                response.Status = false;
+                response.StatusCode = 500;
+                return response;
             }
         }
 
-        public async Task<int> DeleteCategory(int id)
+        public async Task<ResponseModel<object>> DeleteCategory(int id)
         {
+            ResponseModel<object> response = new();
             try
             {
                 var data = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
+                if (data is null)
+                {
+                    response.Message = "No Category Found!";
+                    return response;
+                }
+
+                if (data.IsDeleted)
+                {
+                    response.Message = "Category Already Deleted";
+                    return response;
+                }
 
                 //_context.Categories.Remove(data);
                 //await _context.SaveChangesAsync();
@@ -97,12 +149,16 @@ namespace ShopEasy_API.Repositories.Category
                 _context.Categories.Update(data);
                 await _context.SaveChangesAsync();
 
-                return 1;
-
+                response.Message = "Category Deleted Successfully";
+                response.Status = true;
+                return response;
             }
             catch (Exception)
             {
-                return 0;
+                response.Message = "Something went wrong!";
+                response.Status = false;
+                response.StatusCode = 500;
+                return response;
             }
         }
     }
