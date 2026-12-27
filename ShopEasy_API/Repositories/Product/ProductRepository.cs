@@ -18,20 +18,22 @@ namespace ShopEasy_API.Repositories.Product
         public async Task<ResponseModel<object>> GetAllProducts()
         {
             ResponseModel<object> response = new();
-            var list = await _context.Products.AsNoTracking().Where(x=> !x.IsDeleted).ToListAsync();
+            var list = await _context.Products.Select(x=> new{ x.Id, x.CategoryId, x.Name, x.Description, x.Stock, x.Price,x.ImageUrl, x.IsDeleted}).AsNoTracking().Where(x=> !x.IsDeleted).ToListAsync();
 
             response.Status = list.Count > 0;
             response.Message = list.Count > 0 ? "List Fetched Successfully" : "No Product Found";
+            response.Data = list.Count > 0 ? list : null;
             return response;
         }
 
         public async Task<ResponseModel<object>> GetProductById(int id)
         {
             ResponseModel<object> response = new();
-            var list = await _context.Products.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+            var list = await _context.Products.Select(x => new { x.Id, x.CategoryId, x.Name, x.Description, x.Stock, x.Price, x.ImageUrl, x.IsDeleted }).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
-            response.Status = list == null;
+            response.Status = list != null;
             response.Message = list == null ? "No Product Found" : "Product Fetched Suuccessfully!";
+            response.Data = list == null ? null : list;
             return response;
         }
 
@@ -136,6 +138,10 @@ namespace ShopEasy_API.Repositories.Product
                 existing.IsDeleted = true;
 
                 _context.Products.Update(existing);
+                await _context.SaveChangesAsync();
+
+                response.Message = "Product is Deleted Successfully";
+                response.Status = true;
                 return response;
             }
             catch (Exception ex)
