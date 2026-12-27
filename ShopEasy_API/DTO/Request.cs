@@ -13,4 +13,10 @@ namespace ShopEasy_API.DTO
     public record UpdateCategoryRequest(
         [Required]int CategoryId, [Required] string CategoryName, 
         [Required] string CategoryDescription);
+
+    public record CreateProductRequest([Required] string Name, [Required] string Description, [Required] decimal Price,
+        [Required] int Stock, [Required] int CategoryId);
+
+    public record UpdateProductRequest([Required] string Name, [Required] string Description, [Required] decimal Price,
+        [Required] int Stock, [Required] int CategoryId, [Required] int ProductId);
 }

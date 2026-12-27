@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ShopEasy_API.Data;
 using ShopEasy_API.Repositories.Category;
+using ShopEasy_API.Repositories.Product;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(x =>
         x.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
