@@ -2,6 +2,8 @@
 using ShopEasy_API.Data;
 using ShopEasy_API.DTO;
 using ShopEasy_API.Generics;
+using ShopEasy_API.Models;
+using ShopEasy_API.Services;
 
 namespace ShopEasy_API.Repositories.Product
 {
@@ -13,7 +15,7 @@ namespace ShopEasy_API.Repositories.Product
         Task<ResponseModel<object>> UpdateProduct(UpdateProductRequest dto);
         Task<ResponseModel<object>> DeleteProduct(int id);
     }
-    public class ProductRepository(AppDbContext _context) : IProductRepository
+    public class ProductRepository(AppDbContext _context, IBlobStorageService blobStorageService) : IProductRepository
     {
         public async Task<ResponseModel<object>> GetAllProducts()
         {
@@ -51,6 +53,13 @@ namespace ShopEasy_API.Repositories.Product
                     return response;
                 }
 
+                if(dto.ImageFiles.Count == 0)
+                {
+                    response.Message = "Please Upload Product Images";
+                    response.StatusCode = 200;
+                    return response;
+                }
+
                 var product = new Models.Product
                 {
                     Name = dto.Name,
@@ -60,8 +69,21 @@ namespace ShopEasy_API.Repositories.Product
                     Price = dto.Price,
                 };
 
-                _context.Products.Add(product);
+                var entity = _context.Products.Add(product);
                 await _context.SaveChangesAsync();
+
+                foreach(var item in dto.ImageFiles)
+                {
+                    var filename = await blobStorageService.UploadImageFile(item);
+
+                    ProductImage img = new();
+
+                    img.ProductId = entity.Entity.Id;
+                    img.ImageName = filename; ;
+
+                    _context.ProductImages.Add(img);
+                    await _context.SaveChangesAsync();
+                }
 
                 response.Message = "Product Created Successfully";
                 response.Status = true;
