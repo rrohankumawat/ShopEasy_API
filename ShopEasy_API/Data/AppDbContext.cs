@@ -15,6 +15,7 @@ namespace ShopEasy_API.Data
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<ProductImage> ProductImages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder x)
         {
@@ -27,6 +28,8 @@ namespace ShopEasy_API.Data
 
             x.Entity<Product>().HasOne(x => x.Category).WithMany(x => x.Products).
                 HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+
+            x.Entity<ProductImage>().HasKey(x => new { x.Id, x.ProductId });
 
             x.Entity<Category>().HasData(
                 new Category

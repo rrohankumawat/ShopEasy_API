@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ShopEasy_API.Data;
 using ShopEasy_API.Repositories.Category;
 using ShopEasy_API.Repositories.Product;
+using ShopEasy_API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,7 @@ builder.Services.AddDbContext<AppDbContext>(x =>
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddSingleton<IBlobStorageService, BlobStorageService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

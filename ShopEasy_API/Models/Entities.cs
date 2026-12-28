@@ -76,4 +76,11 @@ namespace ShopEasy_API.Models
         public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
     }
+
+    public class ProductImage : BaseEntity
+    {
+        public int Id { get; set; }
+        public int ProductId { get; set; }
+        public string ImageName { get; set; }
+    }
 }
