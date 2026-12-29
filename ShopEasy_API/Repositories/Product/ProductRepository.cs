@@ -20,7 +20,7 @@ namespace ShopEasy_API.Repositories.Product
         public async Task<ResponseModel<object>> GetAllProducts()
         {
             ResponseModel<object> response = new();
-            var list = await _context.Products.Select(x=> new{ x.Id, x.CategoryId, x.Name, x.Description, x.Stock, x.Price,x.ImageUrl, x.IsDeleted}).AsNoTracking().Where(x=> !x.IsDeleted).ToListAsync();
+            var list = await _context.Products.Select(x => new { x.Id, x.CategoryId, x.Name, x.Description, x.Stock, x.Price, x.ImageUrl, x.IsDeleted }).AsNoTracking().Where(x => !x.IsDeleted).ToListAsync();
 
             response.Status = list.Count > 0;
             response.Message = list.Count > 0 ? "List Fetched Successfully" : "No Product Found";
@@ -53,7 +53,7 @@ namespace ShopEasy_API.Repositories.Product
                     return response;
                 }
 
-                if(dto.ImageFiles.Count == 0)
+                if (dto.ImageFiles.Count == 0)
                 {
                     response.Message = "Please Upload Product Images";
                     response.StatusCode = 200;
@@ -69,25 +69,35 @@ namespace ShopEasy_API.Repositories.Product
                     Price = dto.Price,
                 };
 
-                var entity = _context.Products.Add(product);
-                await _context.SaveChangesAsync();
-
-                foreach(var item in dto.ImageFiles)
+                var transaction = _context.Database.BeginTransaction();
+                try
                 {
-                    var filename = await blobStorageService.UploadImageFile(item);
-
-                    ProductImage img = new();
-
-                    img.ProductId = entity.Entity.Id;
-                    img.ImageName = filename; ;
-
-                    //_context.ProductImages.Add(img);
+                    var entity = _context.Products.Add(product);
                     await _context.SaveChangesAsync();
-                }
 
-                response.Message = "Product Created Successfully";
-                response.Status = true;
-                return response;
+                    foreach (var item in dto.ImageFiles)
+                    {
+                        var filename = await blobStorageService.UploadImageFile(item);
+
+                        ProductImage img = new();
+
+                        img.ProductId = entity.Entity.Id;
+                        img.ImageName = filename; ;
+
+                        _context.ProductImages.Add(img);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    transaction.Commit();
+                    response.Message = "Product Created Successfully";
+                    response.Status = true;
+                    return response;
+                }
+                catch (Exception)
+                {
+                    transaction.Rollback();
+                    throw;
+                }               
 
             }
             catch (Exception ex)

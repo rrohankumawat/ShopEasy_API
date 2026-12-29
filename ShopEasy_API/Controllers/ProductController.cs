@@ -23,7 +23,7 @@ namespace ShopEasy_API.Controllers
         }
 
         [HttpPost("SaveProduct")]
-        public async Task<IActionResult> CreateProduct(CreateProductRequest dto)
+        public async Task<IActionResult> CreateProduct([FromForm]CreateProductRequest dto)
         {
             var products = await productRepository.CreateProduct(dto);
             return StatusCode(products.StatusCode, products);
