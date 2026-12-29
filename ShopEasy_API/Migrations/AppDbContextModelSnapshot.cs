@@ -311,7 +311,10 @@ namespace ShopEasy_API.Migrations
             modelBuilder.Entity("ShopEasy_API.Models.ProductImage", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");

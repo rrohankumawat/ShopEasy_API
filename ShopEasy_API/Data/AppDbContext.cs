@@ -30,6 +30,7 @@ namespace ShopEasy_API.Data
                 HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
 
             x.Entity<ProductImage>().HasKey(x => new { x.Id, x.ProductId });
+            x.Entity<ProductImage>().Property(x => x.Id).UseIdentityColumn();
 
             x.Entity<Category>().HasData(
                 new Category

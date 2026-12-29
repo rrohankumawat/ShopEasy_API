@@ -81,7 +81,7 @@ namespace ShopEasy_API.Repositories.Product
                     img.ProductId = entity.Entity.Id;
                     img.ImageName = filename; ;
 
-                    _context.ProductImages.Add(img);
+                    //_context.ProductImages.Add(img);
                     await _context.SaveChangesAsync();
                 }
 
